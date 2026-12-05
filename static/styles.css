@@ -19,6 +19,8 @@
   --rw-line-soft: #e2eae2;
   --rw-holiday-red: #a8323e;
   --rw-holiday-gold: #b98537;
+  --rw-radius: 6px;
+  --rw-space: 16px;
   --rw-panel-w: 400px;
 
   --rw-ease: cubic-bezier(.16, 1, .3, 1);
@@ -204,16 +206,33 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  background: none;
-  border: none;
-  min-width: 44px;
-  min-height: 44px;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 40px;
+  background: var(--rw-panel);
+  border: 1px solid var(--rw-line);
+  border-radius: var(--rw-radius);
+  color: var(--rw-accent);
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
-  padding: 0 4px;
+  transition: border-color .2s, background .2s;
 }
 
-.bag-btn [data-cart-count] {
+.bag-btn:hover {
+  border-color: var(--rw-accent);
+  background: #edf5ec;
+}
+
+.shortlist-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--rw-accent);
+  color: #ffffff;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -478,7 +497,7 @@ textarea:focus-visible {
   min-height: 50px;
   padding: 0 22px;
   border: 1px solid var(--rw-accent);
-  border-radius: 6px;
+  border-radius: var(--rw-radius);
   background: var(--rw-accent);
   color: #ffffff;
   font-size: 12px;
@@ -560,7 +579,7 @@ textarea:focus-visible {
   justify-content: center;
   min-height: 30px;
   padding: 0 13px;
-  border-radius: 6px;
+  border-radius: var(--rw-radius);
   border: 1px solid var(--rw-line);
   background: transparent;
   color: #151413;
@@ -853,7 +872,8 @@ textarea:focus-visible {
 
 /* --- 8. Styling Shortlist Dialog & Toast --- */
 dialog#bag-dialog {
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--rw-line);
+  border-radius: var(--rw-radius);
   background: var(--rw-panel);
   color: var(--rw-text);
   padding: 24px;
@@ -968,10 +988,12 @@ dialog#bag-dialog::backdrop {
 }
 
 .gift-setup {
-  border-color: var(--rw-line) !important;
-  border-radius: 8px;
-  background: var(--rw-panel) !important;
-  box-shadow: 0 12px 30px -26px rgba(23, 56, 45, 0.8);
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 .gift-setup__heading {
@@ -1009,7 +1031,7 @@ dialog#bag-dialog::backdrop {
 .gift-setup .rw-select,
 .gift-setup .rw-textarea {
   border-color: var(--rw-line);
-  border-radius: 5px;
+  border-radius: var(--rw-radius);
   min-height: 44px;
   background: #ffffff;
   color: var(--rw-text);
@@ -1036,6 +1058,7 @@ dialog#bag-dialog::backdrop {
   background: var(--rw-accent);
   border-color: var(--rw-accent);
   font-weight: 600;
+  box-shadow: 0 5px 12px -9px rgba(23, 56, 45, .8);
 }
 
 .gift-actions__primary:hover {
@@ -1043,8 +1066,91 @@ dialog#bag-dialog::backdrop {
 }
 
 .gift-setup .rw__cta--secondary {
-  min-height: 44px;
+  min-height: 40px;
+  padding: 0 14px;
+  color: var(--rw-muted);
+  border-color: var(--rw-line);
+  font-size: 10px;
+}
+
+.gift-setup .rw__cta--secondary:hover {
+  color: var(--rw-accent);
+  background: #f2f7f1;
+}
+
+.gift-setup .rw__cta--ghost {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 10px;
+}
+
+.gift-box-icon {
+  flex: 0 0 auto;
+}
+
+.gift-actions__primary:hover .gift-box-icon {
+  animation: gift-box-shiver .55s var(--rw-ease-spring);
+}
+
+@keyframes gift-box-shiver {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-4deg); }
+  40% { transform: rotate(4deg); }
+  60% { transform: rotate(-3deg); }
+  80% { transform: rotate(3deg); }
+}
+
+button[data-cite-ref] {
+  position: relative;
+}
+
+button[data-cite-ref]::after {
+  content: "✦";
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  color: var(--rw-holiday-gold);
+  font-family: sans-serif;
   font-size: 11px;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+}
+
+button[data-cite-ref]:hover::after,
+button[data-cite-ref]:focus-visible::after {
+  animation: citation-spark-pop .48s var(--rw-ease-spring) forwards;
+}
+
+@keyframes citation-spark-pop {
+  0% { opacity: 0; transform: scale(0); }
+  65% { opacity: 1; transform: scale(1.3); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.rw__item.citation-highlight::before {
+  content: "✦";
+  position: absolute;
+  top: 10px;
+  right: 2px;
+  color: var(--rw-holiday-gold);
+  font-size: 15px;
+  line-height: 1;
+  animation: citation-spark-pop .48s var(--rw-ease-spring) both;
+  pointer-events: none;
+}
+
+body:has(.rw__add.is-added) .shortlist-count,
+.bag-btn:hover .shortlist-count,
+.bag-btn:focus-visible .shortlist-count {
+  animation: shortlist-count-pop .5s var(--rw-ease-spring);
+}
+
+@keyframes shortlist-count-pop {
+  0% { opacity: .4; transform: translateY(5px) scale(.7); }
+  65% { opacity: 1; transform: translateY(-2px) scale(1.18); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .rw__controls {
@@ -1068,6 +1174,70 @@ dialog#bag-dialog::backdrop {
 
 .rw__panel {
   background: var(--rw-panel);
+}
+
+.auth-screen {
+  background: var(--rw-stage);
+}
+
+.auth-card {
+  border: 1px solid var(--rw-line);
+  border-top: 3px solid var(--rw-holiday-red);
+  border-radius: var(--rw-radius);
+  background: var(--rw-panel);
+  color: var(--rw-text);
+}
+
+.auth-title {
+  color: var(--rw-accent);
+}
+
+.auth-copy {
+  color: var(--rw-muted);
+}
+
+.auth-warning {
+  border: 1px solid var(--rw-line);
+  border-radius: var(--rw-radius);
+  background: #edf5ec;
+  color: var(--rw-text);
+}
+
+#auth-error {
+  border: 1px solid color-mix(in srgb, var(--rw-holiday-red) 28%, white);
+  border-radius: var(--rw-radius);
+  background: color-mix(in srgb, var(--rw-holiday-red) 7%, white);
+  color: var(--rw-holiday-red);
+}
+
+.auth-card .rw__cta {
+  width: 100%;
+}
+
+/* Keep shared controls and content frames on one radius and spacing scale. */
+.rw-input,
+.rw-select,
+.rw-textarea,
+.rw__cta,
+.rw__pill,
+.rw__panel-section,
+.bag-row,
+.gift-card,
+.rw__item {
+  border-radius: var(--rw-radius);
+}
+
+.rw__panel-head,
+.rw__panel-section {
+  padding-inline: var(--rw-space);
+}
+
+.rw__items {
+  padding-inline: var(--rw-space);
+}
+
+.rw__panel-section + .rw__items {
+  padding-top: var(--rw-space);
 }
 
 .rw__panel-head,
@@ -1119,5 +1289,10 @@ dialog#bag-dialog::backdrop {
 
   .gift-actions__primary {
     min-width: 0;
+  }
+
+  .bag-btn {
+    min-height: 40px;
+    padding-inline: 9px;
   }
 }
