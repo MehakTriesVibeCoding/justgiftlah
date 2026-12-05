@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>JustGiftLah — Longitudinal Gift Intelligence</title>
+  <meta name="description" content="Log voice memos, chat screenshots, and past gift reactions — and get budget-verified gift ideas traced to real memories." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Auth Gate (Runway Editorial Monochrome) -->
+  <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-6 bg-white">
+    <div class="max-w-md w-full border border-[#c8c8c8] p-10 text-center bg-white">
+      <p class="rw__label mb-3">Gemini Multimodal · Structured JSON · Search Grounding</p>
+      <h1 class="text-4xl font-normal tracking-[-0.02em] text-[#151413]">JustGiftLah.</h1>
+      <p class="mt-3 text-xs leading-relaxed text-[#66625c]">
+        Stop buying generic last-minute gifts. Log voice memos, chat screenshots, and past gift reactions — and get budget-verified gift ideas traced to real memories.
+      </p>
+
+      <div class="mt-8 flex flex-col items-center gap-3">
+        <div id="google-signin-btn"></div>
+        <div id="google-config-warning" class="hidden text-xs text-[#66625c] border border-[#c8c8c8] p-3 text-left w-full">
+          <strong>GOOGLE_CLIENT_ID</strong> is not set yet. Set it in Cloud Run env vars (or use local dev mode below).
+        </div>
+        <button id="dev-login-btn" class="hidden rw__cta w-full">
+          <span>Continue with Local Demo</span>
+          <svg class="cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h24M19 1l6 6-6 6"/></svg>
+        </button>
+      </div>
+
+      <p id="auth-error" class="hidden mt-4 text-xs text-red-700 border border-red-200 bg-red-50 p-2.5"></p>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col">
+    <!-- 1. Site Header (Runway 88px + People Tabs + Shortlist Bag) -->
+    <header class="site-header shopify-section-group-header-group">
+      <div class="site-brand">
+        <span class="site-brand-word">JustGiftLah.</span>
+        <span class="site-brand-tag">Gift Runway</span>
+      </div>
+
+      <nav class="header-nav" aria-label="People carousel" id="friends-bar"></nav>
+
+      <div class="header-actions">
+        <button id="open-add-friend-btn" class="text-link-btn">+ Add Person</button>
+        <button id="reset-demo-btn" class="text-link-btn" title="Reset PG & Adeline demo profiles">Reset</button>
+        <div class="hidden sm:flex items-center gap-2 pl-3 border-l border-[#e4e4e4]">
+          <img id="user-avatar" class="hidden w-6 h-6 rounded-full border border-[#c8c8c8]" alt="" />
+          <span id="user-name" class="text-[11px] text-[#66625c] max-w-[110px] truncate"></span>
+          <button id="logout-btn" class="text-link-btn">Sign out</button>
+        </div>
+        <button id="open-bag" class="bag-btn" aria-label="Open gift shortlist bag" title="Gift shortlist">
+          <svg width="22" height="24" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M4 8h16l1 16H3L4 8zM8 8V6a4 4 0 0 1 8 0v2" />
+          </svg>
+          <span data-cart-count>0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Missing API Key Banner -->
+    <div id="gemini-warning" class="hidden border-b border-[#c8c8c8] bg-[#faf8f5] px-4 py-2 text-center text-xs text-[#151413]">
+      <strong>GEMINI_API_KEY</strong> is not configured. Add it to <code>.env</code> or Cloud Run Secret Manager to enable live Gemini calls.
+    </div>
+
+    <!-- 2. Main Runway 2-Column Grid -->
+    <main class="rw__grid flex-1">
+      <!-- LEFT STAGE: Editorial Head, People Ticks Carousel, Constraints & Recommendations -->
+      <section class="rw__left">
+        <div class="rw__head">
+          <div class="rw__intro">
+            <h1 id="friend-title" class="rw__title">PG.</h1>
+            <p id="friend-meta" class="rw__sub">
+              Table Mate &amp; Friend · Birthday (Next Week) — Recommendations sharpen as memories accumulate, traced to real notes and verified store prices.
+            </p>
+          </div>
+          <span id="context-counter" class="rw__label shrink-0">3 NOTES · 1 REACTION</span>
+        </div>
+
+        <!-- Runway People Progress Ticks Bar -->
+        <div class="rw__controls" aria-label="Switch person">
+          <button class="rw__icon" id="prev-person-btn" data-rw-prev aria-label="Previous person">
+            <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M25 7H1M7 1L1 7l6 6" />
+            </svg>
+          </button>
+
+          <div class="rw__ticks" id="people-ticks"></div>
+
+          <button class="rw__icon" id="next-person-btn" data-rw-next aria-label="Next person">
+            <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 7h24M19 1l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Stage Body: Constraints + Demo CTAs + Results -->
+        <div class="stage-body">
+          <!-- Constraints Grid -->
+          <div class="border border-[#c8c8c8] p-5 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span class="rw__label">Hard Constraints · Citation-Verified Engine</span>
+              <span class="rw__tag-text rw__tag-text--muted">Gemini Structured JSON + Search Grounding</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              <div>
+                <label class="rw-field-label" for="locale-select">Currency &amp; Region</label>
+                <select id="locale-select" class="rw-select">
+                  <option value="SGD|Singapore" selected>SGD ($) · Singapore</option>
+                  <option value="USD|United States">USD ($) · United States</option>
+                  <option value="MYR|Malaysia">MYR (RM) · Malaysia</option>
+                  <option value="GBP|United Kingdom">GBP (£) · UK</option>
+                  <option value="EUR|Europe">EUR (€) · Europe</option>
+                  <option value="AUD|Australia">AUD ($) · Australia</option>
+                  <option value="JPY|Japan">JPY (¥) · Japan</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="rw-field-label" for="budget-input">Max Budget</label>
+                <input id="budget-input" type="number" min="5" max="50000" value="80" class="rw-input tabular" />
+              </div>
+
+              <div>
+                <label class="rw-field-label" for="time-select">Time to Buy</label>
+                <select id="time-select" class="rw-select">
+                  <option value="Today (same-day / in-store / e-voucher)">Today (same-day / e-voucher)</option>
+                  <option value="2-3 days (express delivery)">2–3 days (express)</option>
+                  <option value="1-2 weeks (standard shipping)">1–2 weeks</option>
+                  <option value="1+ month (custom or pre-order)">1+ month (custom)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="rw-field-label" for="occasion-input">Occasion</label>
+                <input id="occasion-input" type="text" value="Birthday" class="rw-input" />
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <input
+                id="extra-constraints-input"
+                type="text"
+                placeholder="Optional extra constraint (e.g. must fit in a tote bag, no strong scents...)"
+                class="rw-input"
+              />
+            </div>
+
+            <!-- Runway CTAs -->
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <button id="compare-demo-btn" class="rw__cta">
+                <span>Compare Before (N1) vs. After (Full Context)</span>
+                <svg class="cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 7h24M19 1l6 6-6 6" />
+                </svg>
+              </button>
+
+              <button id="generate-selected-btn" class="rw__cta rw__cta--secondary">
+                <span>Generate with Selected</span>
+              </button>
+
+              <button id="pin-before-btn" class="hidden rw__cta rw__cta--ghost" title="Pin current result as Before baseline">
+                Pin as Before
+              </button>
+            </div>
+          </div>
+
+          <!-- Loading / Error -->
+          <div id="rec-loading" class="hidden border border-[#151413] p-8 text-center bg-white">
+            <div class="inline-block w-5 h-5 border border-[#151413] border-t-transparent rounded-full animate-spin mb-2"></div>
+            <p id="rec-loading-text" class="text-xs tracking-[0.04em] text-[#151413]">
+              Running Gemini Structured JSON &amp; Search Grounding...
+            </p>
+          </div>
+          <div id="rec-error" class="hidden border border-red-300 bg-red-50 text-red-800 p-4 text-xs"></div>
+
+          <!-- Empty State -->
+          <div id="rec-empty" class="border border-dashed border-[#c8c8c8] p-10 text-center">
+            <p class="text-sm font-medium text-[#151413]">Watch recommendations evolve from 1 note to full memory.</p>
+            <p class="mt-2 text-xs text-[#66625c] max-w-md mx-auto leading-relaxed">
+              Click <strong>Compare Before (N1) vs. After (Full Context)</strong> above to see generic early guesses sharpen into citation-backed, store-linked gifts — or record a live voice memo in the right panel.
+            </p>
+          </div>
+
+          <!-- Results Container -->
+          <div id="rec-results" class="hidden space-y-6"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL ("In this look" -> Memory & Reaction Context) -->
+      <aside class="rw__panel" aria-label="Memory and reaction context">
+        <div class="rw__panel-head">
+          <h2 class="rw__panel-title">Memory &amp; Reaction Context</h2>
+          <div class="flex items-center gap-1.5">
+            <button id="select-n1-btn" class="rw__pill" style="min-height:24px;padding:0 10px;font-size:10px;">Only N1</button>
+            <button id="select-all-btn" class="rw__pill is-active" style="min-height:24px;padding:0 10px;font-size:10px;">All</button>
+          </div>
+        </div>
+
+        <!-- Multimodal Capture Composer -->
+        <div class="rw__panel-section">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex gap-1.5">
+              <button id="target-note-btn" class="rw__pill is-active">+ Memory</button>
+              <button id="target-gift-btn" class="rw__pill">+ Past Gift</button>
+            </div>
+            <div class="flex gap-1">
+              <button data-mode="text" class="mode-tab rw__pill is-active" style="min-height:26px;padding:0 10px;font-size:10px;">Text</button>
+              <button data-mode="audio" class="mode-tab rw__pill" style="min-height:26px;padding:0 10px;font-size:10px;">🎙 Voice</button>
+              <button data-mode="image" class="mode-tab rw__pill" style="min-height:26px;padding:0 10px;font-size:10px;">📸 Shot</button>
+            </div>
+          </div>
+
+          <!-- Text Note Form -->
+          <form id="form-note-text" class="space-y-2.5">
+            <textarea
+              id="note-text-input"
+              rows="2"
+              required
+              placeholder="Log a clue about this person..."
+              class="rw-textarea"
+            ></textarea>
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] text-[#66625c]">Gemini extracts structured clues</span>
+              <button type="submit" class="rw__cta" style="min-height:36px;padding:0 16px;font-size:11px;">Save Memory</button>
+            </div>
+          </form>
+
+          <!-- Text Past Gift Form -->
+          <form id="form-gift-text" class="hidden space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="gift-item-input" type="text" required placeholder="Past gift item" class="rw-input" />
+              <select id="gift-sentiment-input" class="rw-select">
+                <option value="loved">😍 Loved</option>
+                <option value="liked">🙂 Liked</option>
+                <option value="meh">😐 Meh</option>
+                <option value="disliked">😬 Disliked</option>
+              </select>
+            </div>
+            <textarea id="gift-reaction-input" rows="2" required placeholder="How did they react &amp; why?" class="rw-textarea"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <input id="gift-cost-input" type="number" step="any" min="0" placeholder="Cost (opt)" class="rw-input w-28" />
+              <button type="submit" class="rw__cta" style="min-height:36px;padding:0 16px;font-size:11px;">Save Reaction</button>
+            </div>
+          </form>
+
+          <!-- Audio Capture Panel -->
+          <div id="panel-audio" class="hidden space-y-2.5 border border-[#c8c8c8] p-3 bg-[#faf9f7]">
+            <div class="flex items-center justify-between">
+              <span class="rw__label">Gemini Audio → JSON</span>
+              <span id="rec-timer" class="text-xs font-mono text-[#151413] tabular">00:00</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="record-btn" type="button" class="rw__cta" style="min-height:36px;padding:0 14px;font-size:11px;">
+                <span id="rec-dot" class="hidden rec-dot"></span>
+                <span id="record-btn-label">Start Recording</span>
+              </button>
+              <label class="rw__cta rw__cta--ghost" style="min-height:36px;padding:0 12px;font-size:11px;">
+                Upload Audio
+                <input id="audio-file-input" type="file" accept="audio/*" class="hidden" />
+              </label>
+            </div>
+            <p id="audio-hint" class="text-[11px] text-[#66625c] leading-relaxed"></p>
+          </div>
+
+          <!-- Image / Screenshot Form -->
+          <form id="form-image" class="hidden space-y-2.5 border border-[#c8c8c8] p-3 bg-[#faf9f7]">
+            <span class="rw__label block">Gemini Vision → JSON</span>
+            <input id="image-file-input" type="file" accept="image/*" required class="block w-full text-xs text-[#66625c]" />
+            <input id="image-caption-input" type="text" placeholder="Optional note (e.g. WhatsApp screenshot)" class="rw-input" />
+            <div class="flex justify-end">
+              <button type="submit" class="rw__cta" style="min-height:36px;padding:0 16px;font-size:11px;">Analyze &amp; Save</button>
+            </div>
+          </form>
+
+          <p id="capture-status" class="hidden mt-2 text-xs text-[#151413] font-medium"></p>
+        </div>
+
+        <!-- Hairline-Divided Timeline -->
+        <div class="rw__items">
+          <div class="pt-4 pb-2 flex items-center justify-between">
+            <span class="rw__label">Notes (notes[])</span>
+            <span class="text-[10px] text-[#66625c]">Click ✎ to edit transcript</span>
+          </div>
+          <div id="notes-list"></div>
+
+          <div class="pt-6 pb-2 flex items-center justify-between">
+            <span class="rw__label">Past Gifts &amp; Reactions (pastGifts[])</span>
+          </div>
+          <div id="gifts-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Add Person Modal -->
+  <div id="add-friend-modal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-[#c8c8c8] max-w-sm w-full p-6">
+      <h3 class="text-lg font-normal tracking-[-0.02em] text-[#151413]">Add a Person</h3>
+      <form id="add-friend-form" class="mt-4 space-y-3">
+        <div>
+          <label class="rw-field-label" for="new-friend-name">Name</label>
+          <input id="new-friend-name" type="text" required placeholder="e.g. Wei Ming" class="rw-input" />
+        </div>
+        <div>
+          <label class="rw-field-label" for="new-friend-rel">Relationship</label>
+          <input id="new-friend-rel" type="text" value="Table Mate" class="rw-input" />
+        </div>
+        <div>
+          <label class="rw-field-label" for="new-friend-occ">Upcoming Occasion</label>
+          <input id="new-friend-occ" type="text" value="Birthday" class="rw-input" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" id="cancel-add-friend" class="rw__cta rw__cta--ghost" style="min-height:38px;">Cancel</button>
+          <button type="submit" class="rw__cta" style="min-height:38px;">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Runway Gift Shortlist Bag Dialog -->
+  <dialog id="bag-dialog">
+    <div class="bag-heading">
+      <h2>Your gift shortlist</h2>
+      <button id="close-bag" aria-label="Close shortlist" style="font-size:28px;width:44px;height:44px;background:none;border:none;cursor:pointer;">×</button>
+    </div>
+    <p class="mt-2 text-xs text-[#66625c] leading-relaxed">
+      A local shortlist of citation-verified gift ideas. Open any verified link to purchase directly.
+    </p>
+    <div id="bag-items" class="mt-3"></div>
+    <p id="bag-total" class="text-right text-sm py-3 tabular"></p>
+    <button id="export-bag" class="rw__cta w-full">Download gift shortlist</button>
+  </dialog>
+
+  <!-- Runway Status Toast -->
+  <div id="bag-status" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
