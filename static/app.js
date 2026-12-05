@@ -404,8 +404,8 @@ function renderActiveFriend() {
   if (!f) return;
 
   $("friend-title").textContent = `${f.name}.`;
-  $("friend-meta").textContent = `${f.relationship} · ${f.upcomingOccasion} — Recommendations sharpen as memories accumulate, traced back to real notes and verified store links.`;
-  $("context-counter").textContent = `${f.notes.length} NOTE${f.notes.length === 1 ? "" : "S"} · ${f.pastGifts.length} REACTION${f.pastGifts.length === 1 ? "" : "S"}`;
+  $("friend-meta").textContent = `${f.relationship} · Occasion: ${f.upcomingOccasion}`;
+  $("context-counter").textContent = `${f.notes.length} MEMOR${f.notes.length === 1 ? "Y" : "IES"} · ${f.pastGifts.length} PAST GIFT${f.pastGifts.length === 1 ? "" : "S"}`;
 
   // Notes list
   const notesEl = $("notes-list");

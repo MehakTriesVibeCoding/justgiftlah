@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#174c3a" />
   <title>JustGiftLah — Longitudinal Gift Intelligence</title>
   <meta name="description" content="Log voice memos, chat screenshots, and past gift reactions — and get budget-verified gift ideas traced to real memories." />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -41,7 +41,7 @@
     <header class="site-header shopify-section-group-header-group">
       <div class="site-brand">
         <span class="site-brand-word">JustGiftLah.</span>
-        <span class="site-brand-tag">Gift Runway</span>
+        <span class="site-brand-tag">Thoughtful gifts, made easier</span>
       </div>
 
       <nav class="header-nav" aria-label="People carousel" id="friends-bar"></nav>
@@ -74,12 +74,13 @@
       <section class="rw__left">
         <div class="rw__head">
           <div class="rw__intro">
+            <p class="gift-eyebrow">Gift ideas for</p>
             <h1 id="friend-title" class="rw__title">PG.</h1>
             <p id="friend-meta" class="rw__sub">
-              Table Mate &amp; Friend · Birthday (Next Week) — Recommendations sharpen as memories accumulate, traced to real notes and verified store prices.
+              Table Mate &amp; Friend · Birthday (Next Week)
             </p>
           </div>
-          <span id="context-counter" class="rw__label shrink-0">3 NOTES · 1 REACTION</span>
+          <span id="context-counter" class="rw__label shrink-0">3 MEMORIES · 1 PAST GIFT</span>
         </div>
 
         <!-- Runway People Progress Ticks Bar -->
@@ -102,15 +103,18 @@
         <!-- Stage Body: Constraints + Demo CTAs + Results -->
         <div class="stage-body">
           <!-- Constraints Grid -->
-          <div class="border border-[#c8c8c8] p-5 bg-white">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <span class="rw__label">Hard Constraints · Citation-Verified Engine</span>
-              <span class="rw__tag-text rw__tag-text--muted">Gemini Structured JSON + Search Grounding</span>
+          <div class="gift-setup border border-[#c8c8c8] p-5 bg-white">
+            <div class="gift-setup__heading">
+              <div>
+                <h2 class="gift-setup__title">Make a gift shortlist</h2>
+                <p class="gift-setup__hint">Set the occasion, budget, and timing. GiftCue will use this person's memories to shape ideas.</p>
+              </div>
+              <span class="rw__tag-text rw__tag-text--muted">Personalized to their memories</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
               <div>
-                <label class="rw-field-label" for="locale-select">Currency &amp; Region</label>
+                <label class="rw-field-label" for="locale-select">Where are you shopping?</label>
                 <select id="locale-select" class="rw-select">
                   <option value="SGD|Singapore" selected>SGD ($) · Singapore</option>
                   <option value="USD|United States">USD ($) · United States</option>
@@ -123,12 +127,12 @@
               </div>
 
               <div>
-                <label class="rw-field-label" for="budget-input">Max Budget</label>
+                <label class="rw-field-label" for="budget-input">Budget limit</label>
                 <input id="budget-input" type="number" min="5" max="50000" value="80" class="rw-input tabular" />
               </div>
 
               <div>
-                <label class="rw-field-label" for="time-select">Time to Buy</label>
+                <label class="rw-field-label" for="time-select">When do you need it?</label>
                 <select id="time-select" class="rw-select">
                   <option value="Today (same-day / in-store / e-voucher)">Today (same-day / e-voucher)</option>
                   <option value="2-3 days (express delivery)">2–3 days (express)</option>
@@ -147,22 +151,21 @@
               <input
                 id="extra-constraints-input"
                 type="text"
-                placeholder="Optional extra constraint (e.g. must fit in a tote bag, no strong scents...)"
+                placeholder="Anything else to keep in mind? (optional)"
                 class="rw-input"
               />
             </div>
 
-            <!-- Runway CTAs -->
-            <div class="mt-5 flex flex-wrap items-center gap-3">
-              <button id="compare-demo-btn" class="rw__cta">
-                <span>Compare Before (N1) vs. After (Full Context)</span>
+            <div class="gift-actions">
+              <button id="generate-selected-btn" class="rw__cta gift-actions__primary">
+                <span>Generate gift ideas</span>
                 <svg class="cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M1 7h24M19 1l6 6-6 6" />
                 </svg>
               </button>
 
-              <button id="generate-selected-btn" class="rw__cta rw__cta--secondary">
-                <span>Generate with Selected</span>
+              <button id="compare-demo-btn" class="rw__cta rw__cta--secondary">
+                <span>Compare ideas with more memories</span>
               </button>
 
               <button id="pin-before-btn" class="hidden rw__cta rw__cta--ghost" title="Pin current result as Before baseline">
@@ -175,16 +178,16 @@
           <div id="rec-loading" class="hidden border border-[#151413] p-8 text-center bg-white">
             <div class="inline-block w-5 h-5 border border-[#151413] border-t-transparent rounded-full animate-spin mb-2"></div>
             <p id="rec-loading-text" class="text-xs tracking-[0.04em] text-[#151413]">
-              Running Gemini Structured JSON &amp; Search Grounding...
+              Finding gift ideas from their memories...
             </p>
           </div>
           <div id="rec-error" class="hidden border border-red-300 bg-red-50 text-red-800 p-4 text-xs"></div>
 
           <!-- Empty State -->
           <div id="rec-empty" class="border border-dashed border-[#c8c8c8] p-10 text-center">
-            <p class="text-sm font-medium text-[#151413]">Watch recommendations evolve from 1 note to full memory.</p>
+            <p class="text-sm font-medium text-[#151413]">Ready to find a gift they'll love?</p>
             <p class="mt-2 text-xs text-[#66625c] max-w-md mx-auto leading-relaxed">
-              Click <strong>Compare Before (N1) vs. After (Full Context)</strong> above to see generic early guesses sharpen into citation-backed, store-linked gifts — or record a live voice memo in the right panel.
+              Choose a budget and occasion, then generate ideas. Add a memory or past gift reaction to make the shortlist more personal.
             </p>
           </div>
 
@@ -194,12 +197,12 @@
       </section>
 
       <!-- RIGHT PANEL ("In this look" -> Memory & Reaction Context) -->
-      <aside class="rw__panel" aria-label="Memory and reaction context">
+      <aside class="rw__panel" aria-label="Memories and past gifts">
         <div class="rw__panel-head">
-          <h2 class="rw__panel-title">Memory &amp; Reaction Context</h2>
+          <h2 class="rw__panel-title">Memories &amp; past gifts</h2>
           <div class="flex items-center gap-1.5">
-            <button id="select-n1-btn" class="rw__pill" style="min-height:24px;padding:0 10px;font-size:10px;">Only N1</button>
-            <button id="select-all-btn" class="rw__pill is-active" style="min-height:24px;padding:0 10px;font-size:10px;">All</button>
+            <button id="select-n1-btn" class="rw__pill" style="min-height:24px;padding:0 10px;font-size:10px;">First memory</button>
+            <button id="select-all-btn" class="rw__pill is-active" style="min-height:24px;padding:0 10px;font-size:10px;">All memories</button>
           </div>
         </div>
 
@@ -207,13 +210,13 @@
         <div class="rw__panel-section">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex gap-1.5">
-              <button id="target-note-btn" class="rw__pill is-active">+ Memory</button>
-              <button id="target-gift-btn" class="rw__pill">+ Past Gift</button>
+              <button id="target-note-btn" class="rw__pill is-active">+ Add memory</button>
+              <button id="target-gift-btn" class="rw__pill">+ Add past gift</button>
             </div>
             <div class="flex gap-1">
               <button data-mode="text" class="mode-tab rw__pill is-active" style="min-height:26px;padding:0 10px;font-size:10px;">Text</button>
-              <button data-mode="audio" class="mode-tab rw__pill" style="min-height:26px;padding:0 10px;font-size:10px;">🎙 Voice</button>
-              <button data-mode="image" class="mode-tab rw__pill" style="min-height:26px;padding:0 10px;font-size:10px;">📸 Shot</button>
+              <button data-mode="audio" class="mode-tab rw__pill" style="min-height:26px;padding:0 10px;font-size:10px;">Voice</button>
+              <button data-mode="image" class="mode-tab rw__pill" style="min-height:26px;padding:0 10px;font-size:10px;">Photo</button>
             </div>
           </div>
 
@@ -223,11 +226,11 @@
               id="note-text-input"
               rows="2"
               required
-              placeholder="Log a clue about this person..."
+              placeholder="What have they mentioned liking, wanting, or doing?"
               class="rw-textarea"
             ></textarea>
             <div class="flex items-center justify-between">
-              <span class="text-[10px] text-[#66625c]">Gemini extracts structured clues</span>
+              <span class="text-[10px] text-[#66625c]">A little detail can make gift ideas more personal.</span>
               <button type="submit" class="rw__cta" style="min-height:36px;padding:0 16px;font-size:11px;">Save Memory</button>
             </div>
           </form>
@@ -253,7 +256,7 @@
           <!-- Audio Capture Panel -->
           <div id="panel-audio" class="hidden space-y-2.5 border border-[#c8c8c8] p-3 bg-[#faf9f7]">
             <div class="flex items-center justify-between">
-              <span class="rw__label">Gemini Audio → JSON</span>
+              <span class="rw__label">Record or upload voice</span>
               <span id="rec-timer" class="text-xs font-mono text-[#151413] tabular">00:00</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -271,7 +274,7 @@
 
           <!-- Image / Screenshot Form -->
           <form id="form-image" class="hidden space-y-2.5 border border-[#c8c8c8] p-3 bg-[#faf9f7]">
-            <span class="rw__label block">Gemini Vision → JSON</span>
+            <span class="rw__label block">Add a photo or screenshot</span>
             <input id="image-file-input" type="file" accept="image/*" required class="block w-full text-xs text-[#66625c]" />
             <input id="image-caption-input" type="text" placeholder="Optional note (e.g. WhatsApp screenshot)" class="rw-input" />
             <div class="flex justify-end">
@@ -285,13 +288,13 @@
         <!-- Hairline-Divided Timeline -->
         <div class="rw__items">
           <div class="pt-4 pb-2 flex items-center justify-between">
-            <span class="rw__label">Notes (notes[])</span>
-            <span class="text-[10px] text-[#66625c]">Click ✎ to edit transcript</span>
+              <span class="rw__label">Memories</span>
+            <span class="text-[10px] text-[#66625c]">Use edit to update a memory</span>
           </div>
           <div id="notes-list"></div>
 
           <div class="pt-6 pb-2 flex items-center justify-between">
-            <span class="rw__label">Past Gifts &amp; Reactions (pastGifts[])</span>
+            <span class="rw__label">Past gifts &amp; reactions</span>
           </div>
           <div id="gifts-list"></div>
         </div>
